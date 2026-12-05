@@ -1,0 +1,1890 @@
+name: Build Desert Drift APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write project files
+        run: |
+          mkdir -p DesertDrift
+          cat > DesertDrift/settings.gradle.kts <<'EOF_1'
+          pluginManagement {
+              repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }
+          dependencyResolutionManagement {
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "DesertDrift"
+          include(":app")
+          EOF_1
+          cat > DesertDrift/build.gradle.kts <<'EOF_2'
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          EOF_2
+          cat > DesertDrift/gradle.properties <<'EOF_3'
+          org.gradle.jvmargs=-Xmx2g
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          kotlin.code.style=official
+          EOF_3
+          mkdir -p DesertDrift/app
+          cat > DesertDrift/app/build.gradle.kts <<'EOF_4'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+          android {
+              namespace = "com.desert.drift"
+              compileSdk = 34
+              defaultConfig {
+                  applicationId = "com.desert.drift"
+                  minSdk = 24
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions { jvmTarget = "17" }
+          }
+          EOF_4
+          mkdir -p DesertDrift/app/src/main
+          cat > DesertDrift/app/src/main/AndroidManifest.xml <<'EOF_5'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application
+                  android:label="@string/app_name"
+                  android:icon="@drawable/ic_launcher"
+                  android:hardwareAccelerated="true"
+                  android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:screenOrientation="sensorLandscape"
+                      android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF_5
+          mkdir -p DesertDrift/app/src/main/res/values
+          cat > DesertDrift/app/src/main/res/values/strings.xml <<'EOF_6'
+          <resources>
+              <string name="app_name">دريفت الصحراء</string>
+          </resources>
+          EOF_6
+          mkdir -p DesertDrift/app/src/main/res/drawable
+          base64 -d > DesertDrift/app/src/main/res/drawable/ic_launcher.png <<'EOF_ICON'
+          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: Build Smart Keyboard APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Write project files
+        run: |
+          mkdir -p SmartKeyboard
+          cat > SmartKeyboard/.gitignore <<'EOF_1'
+          *.iml
+          .gradle/
+          /local.properties
+          /.idea/
+          .DS_Store
+          /build/
+          /app/build/
+          /captures/
+          *.apk
+          *.aab
+          *.jks
+          *.keystore
+          EOF_1
+          mkdir -p SmartKeyboard/app
+          cat > SmartKeyboard/app/build.gradle.kts <<'EOF_2'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+
+          android {
+              namespace = "com.smartkeyboard.app"
+              compileSdk = 34
+
+              defaultConfig {
+                  applicationId = "com.smartkeyboard.app"
+                  minSdk = 24
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0.0"
+              }
+              buildTypes {
+                  release { isMinifyEnabled = false }
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions { jvmTarget = "17" }
+          }
+
+          dependencies {
+              implementation("androidx.core:core-ktx:1.13.1")
+              implementation("androidx.appcompat:appcompat:1.7.0")
+              implementation("androidx.preference:preference-ktx:1.2.1")
+          }
+          EOF_2
+          mkdir -p SmartKeyboard/app/src/main
+          cat > SmartKeyboard/app/src/main/AndroidManifest.xml <<'EOF_3'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+              <!-- لا توجد أي صلاحيات: لا إنترنت ولا تخزين خارجي. الخصوصية بالتصميم. -->
+
+              <application
+                  android:allowBackup="false"
+                  android:icon="@drawable/ic_launcher"
+                  android:label="@string/app_name"
+                  android:supportsRtl="true"
+                  android:theme="@style/AppTheme">
+
+                  <service
+                      android:name=".SmartKeyboardService"
+                      android:exported="true"
+                      android:label="@string/app_name"
+                      android:permission="android.permission.BIND_INPUT_METHOD">
+                      <intent-filter>
+                          <action android:name="android.view.InputMethod" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.view.im"
+                          android:resource="@xml/method" />
+                  </service>
+
+                  <activity
+                      android:name=".SettingsActivity"
+                      android:exported="true"
+                      android:label="@string/app_name">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF_3
+          mkdir -p SmartKeyboard/app/src/main/assets
+          cat > SmartKeyboard/app/src/main/assets/words_ar.txt <<'EOF_4'
+          في
+          من
+          على
+          إلى
+          أن
+          هذا
+          هذه
+          ذلك
+          التي
+          الذي
+          كان
+          لا
+          ما
+          هو
+          هي
+          أنا
+          نحن
+          أنت
+          مع
+          عن
+          كل
+          بعد
+          قبل
+          بين
+          حتى
+          أو
+          ثم
+          لكن
+          قد
+          لقد
+          هل
+          كيف
+          لماذا
+          متى
+          أين
+          ماذا
+          مرحبا
+          أهلا
+          سلام
+          السلام
+          عليكم
+          ورحمة
+          الله
+          وبركاته
+          شكرا
+          جزيلا
+          عفوا
+          من فضلك
+          نعم
+          صباح
+          الخير
+          مساء
+          النور
+          تحية
+          صديق
+          حبيب
+          أخي
+          أختي
+          البيت
+          المدرسة
+          العمل
+          اليوم
+          غدا
+          أمس
+          الآن
+          دائما
+          أبدا
+          جدا
+          كثير
+          قليل
+          جميل
+          كبير
+          صغير
+          جديد
+          قديم
+          أحب
+          أريد
+          أستطيع
+          يمكن
+          يجب
+          سوف
+          الحمد
+          لله
+          إن شاء الله
+          بارك
+          كلمة
+          رسالة
+          لوحة
+          مفاتيح
+          هاتف
+          تطبيق
+          كتابة
+          عربي
+          إنجليزي
+          EOF_4
+          mkdir -p SmartKeyboard/app/src/main/assets
+          cat > SmartKeyboard/app/src/main/assets/words_en.txt <<'EOF_5'
+          the
+          be
+          to
+          of
+          and
+          a
+          in
+          that
+          have
+          I
+          it
+          for
+          not
+          on
+          with
+          he
+          as
+          you
+          do
+          at
+          this
+          but
+          his
+          by
+          from
+          they
+          we
+          say
+          her
+          she
+          or
+          an
+          will
+          my
+          one
+          all
+          would
+          there
+          their
+          what
+          so
+          up
+          out
+          if
+          about
+          who
+          get
+          which
+          go
+          me
+          when
+          make
+          can
+          like
+          time
+          no
+          just
+          him
+          know
+          take
+          people
+          into
+          year
+          your
+          good
+          some
+          could
+          them
+          see
+          other
+          than
+          then
+          now
+          look
+          only
+          come
+          its
+          over
+          think
+          also
+          back
+          after
+          use
+          two
+          how
+          our
+          work
+          first
+          well
+          way
+          even
+          new
+          want
+          because
+          any
+          these
+          give
+          day
+          most
+          us
+          hello
+          thanks
+          please
+          sorry
+          love
+          friend
+          today
+          tomorrow
+          tonight
+          morning
+          night
+          home
+          where
+          why
+          yes
+          okay
+          great
+          really
+          should
+          message
+          phone
+          keyboard
+          welcome
+          happy
+          birthday
+          EOF_5
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/ClipboardPanel.kt <<'EOF_6'
+          package com.smartkeyboard.app
+
+          import android.content.Context
+          import android.graphics.drawable.GradientDrawable
+          import android.text.TextUtils
+          import android.util.TypedValue
+          import android.view.Gravity
+          import android.view.ViewGroup
+          import android.widget.LinearLayout
+          import android.widget.ScrollView
+          import android.widget.TextView
+
+          class ClipboardPanel(
+              ctx: Context,
+              private val palette: Palette,
+              private val listener: Listener
+          ) : LinearLayout(ctx) {
+
+              interface Listener {
+                  fun onClipPick(text: String)
+                  fun onClipBack()
+                  fun onClipClear()
+              }
+
+              private val list = LinearLayout(ctx)
+
+              init {
+                  orientation = VERTICAL
+                  layoutDirection = LAYOUT_DIRECTION_LTR
+
+                  val header = LinearLayout(ctx)
+                  header.orientation = HORIZONTAL
+                  fun label(t: String, w: Float, click: (() -> Unit)?) {
+                      val tv = TextView(ctx).apply {
+                          text = t
+                          gravity = Gravity.CENTER
+                          setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                          setTextColor(palette.text)
+                          if (click != null) setOnClickListener { click() }
+                      }
+                      header.addView(tv, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, w))
+                  }
+                  label("أب / ABC", 1f) { listener.onClipBack() }
+                  label("📋 الحافظة", 2f, null)
+                  label("مسح الكل", 1f) { listener.onClipClear() }
+                  addView(header, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ctx.dp(44)))
+
+                  list.orientation = VERTICAL
+                  val scroll = ScrollView(ctx)
+                  scroll.addView(list)
+                  addView(scroll, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+              }
+
+              fun show(items: List<String>) {
+                  list.removeAllViews()
+                  if (items.isEmpty()) {
+                      list.addView(TextView(context).apply {
+                          text = "لا يوجد نص منسوخ بعد"
+                          gravity = Gravity.CENTER
+                          setTextColor(palette.text)
+                          setPadding(0, context.dp(24), 0, 0)
+                      }, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                      return
+                  }
+                  for (t in items) {
+                      val tv = TextView(context).apply {
+                          text = t
+                          maxLines = 2
+                          ellipsize = TextUtils.TruncateAt.END
+                          setTextColor(palette.text)
+                          setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                          setPadding(context.dp(14), context.dp(10), context.dp(14), context.dp(10))
+                          background = GradientDrawable().apply {
+                              setColor(palette.key)
+                              cornerRadius = context.dpf(10f)
+                          }
+                          setOnClickListener { listener.onClipPick(t) }
+                      }
+                      val lp = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                      lp.setMargins(context.dp(8), context.dp(3), context.dp(8), context.dp(3))
+                      list.addView(tv, lp)
+                  }
+              }
+          }
+          EOF_6
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/ClipboardStore.kt <<'EOF_7'
+          package com.smartkeyboard.app
+
+          import android.content.ClipboardManager
+          import android.content.Context
+          import android.os.Build
+          import org.json.JSONArray
+
+          /** سجل الحافظة: محلي فقط، ويتجاهل النصوص التي يعلّمها النظام كحساسة (كلمات المرور). */
+          class ClipboardStore(private val ctx: Context) {
+              private val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+              private val sp = ctx.getSharedPreferences("clipboard", Context.MODE_PRIVATE)
+              val items = ArrayList<String>()
+              private val listener = ClipboardManager.OnPrimaryClipChangedListener { capture() }
+
+              fun start() {
+                  load()
+                  cm.addPrimaryClipChangedListener(listener)
+              }
+
+              fun stop() {
+                  cm.removePrimaryClipChangedListener(listener)
+              }
+
+              fun clear() {
+                  items.clear()
+                  save()
+              }
+
+              private fun capture() {
+                  try {
+                      val clip = cm.primaryClip ?: return
+                      if (clip.itemCount == 0) return
+                      if (Build.VERSION.SDK_INT >= 33 &&
+                          clip.description.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true
+                      ) return
+                      val t = clip.getItemAt(0).coerceToText(ctx)?.toString()?.trim() ?: return
+                      if (t.isEmpty() || t.length > 2000) return
+                      items.remove(t)
+                      items.add(0, t)
+                      while (items.size > 30) items.removeAt(items.size - 1)
+                      save()
+                  } catch (e: Exception) {
+                      // بعض الأجهزة تمنع القراءة أحياناً؛ نتجاهل بصمت.
+                  }
+              }
+
+              private fun load() {
+                  items.clear()
+                  try {
+                      val arr = JSONArray(sp.getString("items", "[]"))
+                      for (i in 0 until arr.length()) items.add(arr.getString(i))
+                  } catch (e: Exception) {
+                  }
+              }
+
+              private fun save() {
+                  sp.edit().putString("items", JSONArray(items).toString()).apply()
+              }
+          }
+          EOF_7
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/Dictionary.kt <<'EOF_8'
+          package com.smartkeyboard.app
+
+          import android.content.Context
+          import kotlin.math.abs
+          import kotlin.math.min
+
+          /** قاموس للاقتراح والتصحيح + كلمات يتعلمها المستخدم (محلياً فقط، ولا تُحفظ في حقول كلمات المرور). */
+          class Dictionary(private val ctx: Context, private val prefs: Prefs) {
+              private val en = ArrayList<String>()
+              private val ar = ArrayList<String>()
+              private val arKey = ArrayList<String>()
+              private val enSet = HashSet<String>()
+              private val arSet = HashSet<String>()
+              private val learned = HashMap<String, Int>()
+              private var unsaved = 0
+              @Volatile private var ready = false
+
+              init {
+                  Thread {
+                      en.addAll(read("words_en.txt").map { it.lowercase() })
+                      ar.addAll(read("words_ar.txt").filter { !it.contains(' ') })
+                      enSet.addAll(en)
+                      arSet.addAll(ar)
+                      ar.forEach { arKey.add(DotlessConverter.convert(it, true)) }
+                      loadLearned()
+                      ready = true
+                  }.start()
+              }
+
+              private fun read(name: String): List<String> = try {
+                  ctx.assets.open(name).bufferedReader().useLines { seq ->
+                      seq.map { it.trim() }.filter { it.isNotEmpty() }.toList()
+                  }
+              } catch (e: Exception) {
+                  emptyList()
+              }
+
+              fun suggest(prefix: String, arabic: Boolean, max: Int): List<String> {
+                  if (!ready || prefix.isEmpty()) return emptyList()
+                  val out = ArrayList<String>()
+                  if (arabic) {
+                      val k = DotlessConverter.convert(prefix, true)
+                      learned.entries
+                          .filter { DotlessConverter.convert(it.key, true).startsWith(k) && it.key != prefix }
+                          .sortedByDescending { it.value }
+                          .forEach { out.add(it.key) }
+                      for (i in ar.indices) {
+                          if (out.size >= max) break
+                          if (arKey[i].startsWith(k) && ar[i] != prefix) out.add(ar[i])
+                      }
+                      val dotless = prefs.dotless
+                      return out.map { if (dotless) DotlessConverter.convert(it, prefs.dotlessHamza) else it }
+                          .distinct().take(max)
+                  }
+                  val lower = prefix.lowercase()
+                  learned.entries
+                      .filter { it.key.startsWith(lower) && it.key != lower }
+                      .sortedByDescending { it.value }
+                      .forEach { out.add(it.key) }
+                  for (w in en) {
+                      if (out.size >= max) break
+                      if (w.startsWith(lower) && w != lower) out.add(w)
+                  }
+                  val cap = prefix[0].isUpperCase()
+                  return out.distinct().take(max).map { if (cap) it.replaceFirstChar { c -> c.uppercase() } else it }
+              }
+
+              fun correction(word: String, arabic: Boolean): String? {
+                  if (!ready || word.length < 3) return null
+                  if (arabic && prefs.dotless) return null
+                  val w = if (arabic) word else word.lowercase()
+                  if ((if (arabic) arSet else enSet).contains(w) || learned.containsKey(w)) return null
+                  val list = if (arabic) ar else en
+                  val maxD = if (w.length <= 5) 1 else 2
+                  var best: String? = null
+                  var bd = maxD + 1
+                  for (c in list) {
+                      if (abs(c.length - w.length) > maxD) continue
+                      if (!arabic && c[0] != w[0]) continue
+                      val d = lev(w, c)
+                      if (d < bd) {
+                          bd = d
+                          best = c
+                      }
+                  }
+                  val b = best ?: return null
+                  return if (!arabic && word[0].isUpperCase()) b.replaceFirstChar { it.uppercase() } else b
+              }
+
+              fun learn(word: String) {
+                  if (!ready || word.length < 2) return
+                  val w = if (word.any { it.code < 0x600 }) word.lowercase() else word
+                  learned[w] = (learned[w] ?: 0) + 1
+                  if (++unsaved >= 10) save()
+              }
+
+              fun save() {
+                  if (!ready || unsaved == 0) return
+                  unsaved = 0
+                  val top = learned.entries.sortedByDescending { it.value }.take(2000)
+                  prefs.state.edit().putString("learned", top.joinToString("\n") { "${it.key}\t${it.value}" }).apply()
+              }
+
+              private fun loadLearned() {
+                  val raw = prefs.state.getString("learned", "") ?: ""
+                  for (line in raw.split("\n")) {
+                      val p = line.split("\t")
+                      if (p.size == 2) learned[p[0]] = p[1].toIntOrNull() ?: 1
+                  }
+              }
+
+              private fun lev(a: String, b: String): Int {
+                  var prev = IntArray(b.length + 1) { it }
+                  var cur = IntArray(b.length + 1)
+                  for (i in 1..a.length) {
+                      cur[0] = i
+                      for (j in 1..b.length) {
+                          val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                          cur[j] = min(min(cur[j - 1] + 1, prev[j] + 1), prev[j - 1] + cost)
+                      }
+                      val t = prev; prev = cur; cur = t
+                  }
+                  return prev[b.length]
+              }
+          }
+          EOF_8
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/DotlessConverter.kt <<'EOF_9'
+          package com.smartkeyboard.app
+
+          /** نظام الكتابة العربية بدون نقاط (الرسم المهمل). */
+          object DotlessConverter {
+              private val base: Map<Char, Char> = mapOf(
+                  'ب' to 'ٮ', 'ت' to 'ٮ', 'ث' to 'ٮ', 'ن' to 'ٮ', 'ي' to 'ٮ',
+                  'ج' to 'ح', 'خ' to 'ح',
+                  'ذ' to 'د',
+                  'ز' to 'ر',
+                  'ش' to 'س',
+                  'ض' to 'ص',
+                  'ظ' to 'ط',
+                  'غ' to 'ع',
+                  'ف' to 'ڡ',
+                  'ق' to 'ٯ'
+              )
+
+              private val hamza: Map<Char, Char> = mapOf(
+                  'أ' to 'ا', 'إ' to 'ا', 'آ' to 'ا',
+                  'ؤ' to 'و',
+                  'ئ' to 'ٮ',
+                  'ة' to 'ه'
+              )
+
+              fun convert(text: String, withHamza: Boolean = true): String {
+                  val sb = StringBuilder(text.length)
+                  for (c in text) {
+                      val r = base[c] ?: (if (withHamza) hamza[c] else null) ?: c
+                      sb.append(r)
+                  }
+                  return sb.toString()
+              }
+          }
+          EOF_9
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/EmojiData.kt <<'EOF_10'
+          package com.smartkeyboard.app
+
+          import android.graphics.Paint
+          import java.util.Locale
+
+          /**
+           * يبني قائمة الإيموجي من نطاقات Unicode ثم يُبقي فقط ما يستطيع الجهاز رسمه (Paint.hasGlyph)،
+           * لذلك تظهر "جميع الإيموجي المتاحة على الجهاز" فقط.
+           */
+          object EmojiData {
+              class Category(val icon: String, val emojis: List<String>)
+
+              @Volatile private var cache: List<Category>? = null
+
+              fun categories(): List<Category> =
+                  cache ?: synchronized(this) { cache ?: build().also { cache = it } }
+
+              fun ensure() { categories() }
+
+              private val arabicKeywords = mapOf(
+                  "قلب" to "❤️💙💚💛🧡💜🖤🤍💔💕",
+                  "حب" to "😍🥰😘❤️💕💞",
+                  "ضحك" to "😂🤣😆😄😁😹",
+                  "ابتسامة" to "🙂😊😀😃😄☺️",
+                  "بكاء" to "😭😢🥺😿",
+                  "حزين" to "😢😔😞☹️🥺",
+                  "غضب" to "😡🤬😠👿",
+                  "نار" to "🔥",
+                  "قط" to "🐱😺🐈",
+                  "كلب" to "🐶🐕🐩",
+                  "وردة" to "🌹🌷🌸🌺",
+                  "شمس" to "☀️🌞",
+                  "قمر" to "🌙🌛🌕",
+                  "نجمة" to "⭐🌟✨",
+                  "يد" to "👋🤚✋👍👏",
+                  "دعاء" to "🤲🙏",
+                  "نخلة" to "🌴",
+                  "قهوة" to "☕",
+                  "شاي" to "🍵",
+                  "سيارة" to "🚗🚕🚙",
+                  "علم" to "🏳️🏴🚩🏁",
+                  "مال" to "💰💵💸",
+                  "طعام" to "🍔🍕🍗🍽️",
+                  "سلام" to "👋🕊️✌️",
+                  "تفكير" to "🤔💭",
+                  "نوم" to "😴💤",
+                  "خوف" to "😱😨",
+                  "مفاجأة" to "😮😲🤯",
+                  "تهنئة" to "🎉🎊🥳👏",
+                  "مطر" to "🌧️☔",
+                  "هدية" to "🎁",
+                  "كتاب" to "📖📚",
+                  "هاتف" to "📱☎️"
+              )
+
+              private fun split(s: String): List<String> {
+                  val bi = android.icu.text.BreakIterator.getCharacterInstance()
+                  bi.setText(s)
+                  val out = ArrayList<String>()
+                  var st = bi.first()
+                  var en = bi.next()
+                  while (en != android.icu.text.BreakIterator.DONE) {
+                      out.add(s.substring(st, en))
+                      st = en
+                      en = bi.next()
+                  }
+                  return out
+              }
+
+              fun search(query: String): List<String> {
+                  val q = query.trim().lowercase(Locale.ROOT)
+                  if (q.isEmpty()) return emptyList()
+                  val out = LinkedHashSet<String>()
+                  for ((k, v) in arabicKeywords) if (k.contains(q) || q.contains(k)) out.addAll(split(v))
+                  if (q.all { it.code < 0x600 }) {
+                      loop@ for (cat in categories()) {
+                          for (e in cat.emojis) {
+                              if (out.size >= 150) break@loop
+                              val cp = e.codePointAt(0)
+                              if (cp in 0x1F1E6..0x1F1FF) continue
+                              val name = try { Character.getName(cp) } catch (ex: Exception) { null }
+                              if (name != null && name.lowercase(Locale.ROOT).contains(q)) out.add(e)
+                          }
+                      }
+                  }
+                  return out.toList()
+              }
+
+              private fun build(): List<Category> {
+                  val paint = Paint()
+                  fun fromRanges(vararg ranges: IntRange): List<String> {
+                      val out = ArrayList<String>()
+                      for (r in ranges) for (c in r) {
+                          val s = if (c < 0x10000) String(Character.toChars(c)) + "\uFE0F"
+                          else String(Character.toChars(c))
+                          if (paint.hasGlyph(s)) out.add(s)
+                      }
+                      return out
+                  }
+                  fun literal(vararg items: String) = items.filter { paint.hasGlyph(it) }
+
+                  val flags = ArrayList<String>()
+                  flags.addAll(literal("🏳️", "🏴", "🚩", "🏁", "🏴‍☠️", "🏳️‍🌈"))
+                  for (cc in Locale.getISOCountries()) {
+                      if (cc.length != 2) continue
+                      val s = String(Character.toChars(0x1F1E6 + (cc[0] - 'A'))) +
+                          String(Character.toChars(0x1F1E6 + (cc[1] - 'A')))
+                      if (paint.hasGlyph(s)) flags.add(s)
+                  }
+
+                  return listOf(
+                      Category("😀", (fromRanges(0x1F600..0x1F64F, 0x1F910..0x1F92F, 0x1F970..0x1F978, 0x1F97A..0x1F97A, 0x1F9D0..0x1F9D0)).distinct()),
+                      Category("👍", (fromRanges(0x1F440..0x1F487, 0x1F90C..0x1F90F, 0x1F918..0x1F91F, 0x270A..0x270D)).distinct()),
+                      Category("❤️", literal("❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "🤎", "💔", "❣️", "💕", "💞", "💓", "💗", "💖", "💘", "💝", "💟", "♥️", "😍", "🥰", "😘", "😻", "💑", "💌", "💋")),
+                      Category("🐻", fromRanges(0x1F400..0x1F43E, 0x1F980..0x1F9AE, 0x1F331..0x1F344, 0x1F54A..0x1F54A).distinct()),
+                      Category("🍔", fromRanges(0x1F345..0x1F37F, 0x1F950..0x1F96B, 0x2615..0x2615).distinct()),
+                      Category("⚽", fromRanges(0x1F3A0..0x1F3CA, 0x26BD..0x26BE, 0x1F93A..0x1F945, 0x1F947..0x1F94F, 0x1F3CF..0x1F3D3).distinct()),
+                      Category("🚗", fromRanges(0x1F680..0x1F6C5, 0x1F3E0..0x1F3F0, 0x1F30D..0x1F320, 0x1F5FA..0x1F5FF, 0x2708..0x2708).distinct()),
+                      Category("💡", fromRanges(0x1F4A1..0x1F4FC, 0x1F50B..0x1F52E, 0x1F9E0..0x1F9FF, 0x231A..0x231B).distinct()),
+                      Category("🔣", fromRanges(0x2600..0x26FF, 0x2700..0x27BF, 0x1F300..0x1F32C, 0x1F500..0x1F53D).distinct()),
+                      Category("🔷", fromRanges(0x25A0..0x25FF, 0x1F7E0..0x1F7EB, 0x1F536..0x1F53D, 0x2B1B..0x2B1C, 0x2B50..0x2B50, 0x2B55..0x2B55, 0x2660..0x2667).distinct()),
+                      Category("🏳️", flags)
+                  )
+              }
+          }
+          EOF_10
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/EmojiPanel.kt <<'EOF_11'
+          package com.smartkeyboard.app
+
+          import android.content.Context
+          import android.util.TypedValue
+          import android.view.Gravity
+          import android.view.View
+          import android.view.ViewGroup
+          import android.widget.AbsListView
+          import android.widget.ArrayAdapter
+          import android.widget.GridView
+          import android.widget.HorizontalScrollView
+          import android.widget.LinearLayout
+          import android.widget.TextView
+
+          class EmojiPanel(
+              ctx: Context,
+              private val palette: Palette,
+              private val prefs: Prefs,
+              private val listener: Listener
+          ) : LinearLayout(ctx) {
+
+              interface Listener {
+                  fun onEmoji(e: String)
+                  fun onBack()
+                  fun onSearch()
+                  fun onDelete()
+              }
+
+              private val items = ArrayList<String>()
+              private val tabViews = ArrayList<TextView>()
+              private val tabScroll = HorizontalScrollView(ctx)
+              private val grid = GridView(ctx)
+              private val bottom = LinearLayout(ctx)
+
+              private val adapter = object : ArrayAdapter<String>(ctx, 0, items) {
+                  override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                      val tv = (convertView as? TextView) ?: TextView(context).apply {
+                          gravity = Gravity.CENTER
+                          setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
+                          setTextColor(palette.text)
+                          layoutParams = AbsListView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, context.dp(46))
+                      }
+                      tv.text = getItem(position)
+                      return tv
+                  }
+              }
+
+              init {
+                  orientation = VERTICAL
+                  layoutDirection = LAYOUT_DIRECTION_LTR
+
+                  val tabs = LinearLayout(ctx)
+                  tabs.orientation = HORIZONTAL
+                  val icons = listOf("🕘") + EmojiData.categories().map { it.icon }
+                  icons.forEachIndexed { i, icon ->
+                      val tv = TextView(ctx).apply {
+                          text = icon
+                          gravity = Gravity.CENTER
+                          setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+                          setTextColor(palette.text)
+                          setOnClickListener { showCategory(i - 1) }
+                      }
+                      tabViews.add(tv)
+                      tabs.addView(tv, LayoutParams(ctx.dp(48), ctx.dp(40)))
+                  }
+                  tabScroll.isHorizontalScrollBarEnabled = false
+                  tabScroll.addView(tabs)
+                  addView(tabScroll, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ctx.dp(40)))
+
+                  grid.numColumns = GridView.AUTO_FIT
+                  grid.columnWidth = ctx.dp(46)
+                  grid.stretchMode = GridView.STRETCH_COLUMN_WIDTH
+                  grid.adapter = adapter
+                  grid.setOnItemClickListener { _, _, pos, _ ->
+                      val e = items[pos]
+                      prefs.addRecent(e)
+                      listener.onEmoji(e)
+                  }
+                  addView(grid, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+
+                  bottom.orientation = HORIZONTAL
+                  fun btn(label: String, w: Float, action: () -> Unit) {
+                      val tv = TextView(ctx).apply {
+                          text = label
+                          gravity = Gravity.CENTER
+                          setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+                          setTextColor(palette.text)
+                          setOnClickListener { action() }
+                      }
+                      bottom.addView(tv, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, w))
+                  }
+                  btn("ABC", 1f) { listener.onBack() }
+                  btn("🔍", 1f) { listener.onSearch() }
+                  btn("", 2f) {}
+                  btn("⌫", 1f) { listener.onDelete() }
+                  addView(bottom, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ctx.dp(44)))
+              }
+
+              /** index = -1 للأخيرة، وإلا رقم الفئة. */
+              fun showCategory(index: Int) {
+                  tabViews.forEachIndexed { i, tv ->
+                      tv.setBackgroundColor(if (i - 1 == index) palette.keyPressed else 0)
+                  }
+                  val list = if (index < 0) prefs.recents() else EmojiData.categories()[index].emojis
+                  setItems(list)
+              }
+
+              fun showResults(list: List<String>) = setItems(list)
+
+              fun setSearchMode(on: Boolean) {
+                  tabScroll.visibility = if (on) View.GONE else View.VISIBLE
+                  bottom.visibility = if (on) View.GONE else View.VISIBLE
+              }
+
+              private fun setItems(list: List<String>) {
+                  items.clear()
+                  items.addAll(list)
+                  adapter.notifyDataSetChanged()
+                  grid.setSelection(0)
+              }
+          }
+          EOF_11
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/KeyboardView.kt <<'EOF_12'
+          package com.smartkeyboard.app
+
+          import android.annotation.SuppressLint
+          import android.content.Context
+          import android.graphics.Typeface
+          import android.graphics.drawable.Drawable
+          import android.graphics.drawable.GradientDrawable
+          import android.graphics.drawable.InsetDrawable
+          import android.media.AudioManager
+          import android.os.Handler
+          import android.os.Looper
+          import android.util.TypedValue
+          import android.view.Gravity
+          import android.view.HapticFeedbackConstants
+          import android.view.MotionEvent
+          import android.view.ViewGroup
+          import android.widget.LinearLayout
+          import android.widget.TextView
+
+          /** لوحة المفاتيح نفسها: صفوف من المفاتيح مع لمس سريع وتكرار للحذف. */
+          class KeyboardView(
+              ctx: Context,
+              private val palette: Palette,
+              private val prefs: Prefs,
+              private val rowHeight: Int,
+              private val listener: Listener
+          ) : LinearLayout(ctx) {
+
+              interface Listener {
+                  fun onKey(k: K)
+                  fun onKeyLong(k: K)
+              }
+
+              private class KeyView(ctx: Context) : TextView(ctx) {
+                  var key: K = K("")
+                  var normal: Drawable? = null
+                  var pressedBg: Drawable? = null
+              }
+
+              private val audio = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+              private val handler = Handler(Looper.getMainLooper())
+              private val rowViews = ArrayList<ArrayList<KeyView>>()
+              private var repeatRunnable: Runnable? = null
+
+              init {
+                  orientation = VERTICAL
+                  layoutDirection = LAYOUT_DIRECTION_LTR
+                  setPadding(ctx.dp(2), ctx.dp(2), ctx.dp(2), ctx.dp(4))
+              }
+
+              fun setRows(rows: List<List<K>>) {
+                  val same = rows.size == rowViews.size && rows.indices.all { r ->
+                      rows[r].size == rowViews[r].size && rows[r].indices.all { c ->
+                          rows[r][c].action == rowViews[r][c].key.action &&
+                              rows[r][c].weight == rowViews[r][c].key.weight
+                      }
+                  }
+                  if (same) {
+                      rows.forEachIndexed { r, row -> row.forEachIndexed { c, k -> bind(rowViews[r][c], k) } }
+                      return
+                  }
+                  removeAllViews()
+                  rowViews.clear()
+                  for (row in rows) {
+                      val ll = LinearLayout(context).apply {
+                          orientation = HORIZONTAL
+                          layoutDirection = LAYOUT_DIRECTION_LTR
+                      }
+                      val views = ArrayList<KeyView>()
+                      for (k in row) {
+                          val kv = KeyView(context)
+                          kv.layoutParams = LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, k.weight)
+                          bind(kv, k)
+                          attach(kv)
+                          ll.addView(kv)
+                          views.add(kv)
+                      }
+                      addView(ll, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, rowHeight))
+                      rowViews.add(views)
+                  }
+              }
+
+              private fun roundedBg(color: Int): Drawable {
+                  val gd = GradientDrawable().apply {
+                      setColor(color)
+                      cornerRadius = context.dpf(prefs.radius.toFloat())
+                  }
+                  return InsetDrawable(gd, context.dp(3))
+              }
+
+              private fun bind(kv: KeyView, k: K) {
+                  kv.key = k
+                  kv.text = k.label
+                  val special = k.action != Action.CHAR && k.action != Action.SPACE
+                  val isAccent = k.action == Action.ENTER || k.active
+                  val color = when {
+                      isAccent -> palette.accent
+                      special -> palette.special
+                      else -> palette.key
+                  }
+                  kv.normal = roundedBg(color)
+                  kv.pressedBg = roundedBg(palette.keyPressed)
+                  kv.background = kv.normal
+                  kv.setTextColor(if (isAccent) palette.accentText else palette.text)
+                  kv.setTextSize(
+                      TypedValue.COMPLEX_UNIT_SP,
+                      when {
+                          k.action == Action.SPACE -> 13f
+                          special -> 17f
+                          else -> 21f
+                      }
+                  )
+                  kv.gravity = Gravity.CENTER
+                  kv.includeFontPadding = false
+                  kv.typeface = when (prefs.font) {
+                      "serif" -> Typeface.SERIF
+                      "mono" -> Typeface.MONOSPACE
+                      else -> Typeface.SANS_SERIF
+                  }
+              }
+
+              @SuppressLint("ClickableViewAccessibility")
+              private fun attach(kv: KeyView) {
+                  var longFired = false
+                  val longRun = Runnable {
+                      longFired = true
+                      listener.onKeyLong(kv.key)
+                  }
+                  kv.setOnTouchListener { _, e ->
+                      when (e.actionMasked) {
+                          MotionEvent.ACTION_DOWN -> {
+                              kv.background = kv.pressedBg
+                              feedback(kv)
+                              longFired = false
+                              when (kv.key.action) {
+                                  Action.LANG -> handler.postDelayed(longRun, 450)
+                                  Action.DEL -> {
+                                      listener.onKey(kv.key)
+                                      startRepeat(kv)
+                                  }
+                                  else -> listener.onKey(kv.key)
+                              }
+                          }
+                          MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                              kv.background = kv.normal
+                              stopRepeat()
+                              handler.removeCallbacks(longRun)
+                              if (e.actionMasked == MotionEvent.ACTION_UP &&
+                                  kv.key.action == Action.LANG && !longFired
+                              ) listener.onKey(kv.key)
+                          }
+                      }
+                      true
+                  }
+              }
+
+              private fun startRepeat(kv: KeyView) {
+                  stopRepeat()
+                  val r = object : Runnable {
+                      override fun run() {
+                          listener.onKey(kv.key)
+                          handler.postDelayed(this, 45)
+                      }
+                  }
+                  repeatRunnable = r
+                  handler.postDelayed(r, 400)
+              }
+
+              private fun stopRepeat() {
+                  repeatRunnable?.let { handler.removeCallbacks(it) }
+                  repeatRunnable = null
+              }
+
+              private fun feedback(kv: KeyView) {
+                  if (prefs.haptic) {
+                      kv.performHapticFeedback(
+                          HapticFeedbackConstants.KEYBOARD_TAP,
+                          HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING
+                      )
+                  }
+                  if (prefs.sound) {
+                      val fx = when (kv.key.action) {
+                          Action.SPACE -> AudioManager.FX_KEYPRESS_SPACEBAR
+                          Action.DEL -> AudioManager.FX_KEYPRESS_DELETE
+                          Action.ENTER -> AudioManager.FX_KEYPRESS_RETURN
+                          else -> AudioManager.FX_KEYPRESS_STANDARD
+                      }
+                      audio.playSoundEffect(fx, -1f)
+                  }
+              }
+
+              override fun onDetachedFromWindow() {
+                  stopRepeat()
+                  super.onDetachedFromWindow()
+              }
+          }
+          EOF_12
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/Layouts.kt <<'EOF_13'
+          package com.smartkeyboard.app
+
+          enum class Lang { AR, EN }
+
+          enum class Action { CHAR, SHIFT, DEL, SPACE, ENTER, SYM, SYM2, ABC, EMOJI, LANG }
+
+          data class K(
+              val label: String,
+              val action: Action = Action.CHAR,
+              val weight: Float = 1f,
+              val out: String = label,
+              val active: Boolean = false
+          )
+
+          object Layouts {
+              private const val AR_DIGITS = "١٢٣٤٥٦٧٨٩٠"
+              private const val EN_DIGITS = "1234567890"
+
+              private fun chars(s: String) = s.map { K(it.toString()) }
+              private fun mark(m: Char) = K("\u0640$m", out = m.toString())
+
+              fun build(lang: Lang, page: Int, shift: Int, arabicDigits: Boolean, enterLabel: String): List<List<K>> {
+                  val rows = when (page) {
+                      1 -> symbols1(lang, arabicDigits)
+                      2 -> symbols2(lang, arabicDigits)
+                      else -> letters(lang, shift)
+                  }
+                  return rows + listOf(bottom(lang, page, enterLabel))
+              }
+
+              private fun letters(lang: Lang, shift: Int): List<List<K>> {
+                  val shiftKey = K(if (shift == 2) "⇪" else "⇧", Action.SHIFT, 1.4f, active = shift > 0)
+                  val del = K("⌫", Action.DEL, 1.4f)
+                  if (lang == Lang.AR) {
+                      val r1 = if (shift > 0) listOf(
+                          mark('\u064E'), mark('\u064B'), mark('\u064F'), mark('\u064C'),
+                          mark('\u0650'), mark('\u064D'), mark('\u0651'), mark('\u0652'),
+                          K("\u0640"), K("،"), K("؛"), K("؟")
+                      ) else chars("ضصثقفغعهخحجد")
+                      return listOf(
+                          r1,
+                          chars("شسيبلاتنمكط"),
+                          listOf(shiftKey) + chars("ئؤرىةوزظذ") + del
+                      )
+                  }
+                  fun up(s: String) = if (shift > 0) s.uppercase() else s
+                  return listOf(
+                      chars(up("qwertyuiop")),
+                      chars(up("asdfghjkl")),
+                      listOf(shiftKey) + chars(up("zxcvbnm")) + del
+                  )
+              }
+
+              private fun symbols1(lang: Lang, arabicDigits: Boolean): List<List<K>> {
+                  val digits = if (lang == Lang.AR && arabicDigits) AR_DIGITS else EN_DIGITS
+                  return listOf(
+                      chars(digits),
+                      chars("@#$&_-+()/"),
+                      listOf(K("=\\<", Action.SYM2, 1.4f)) + chars("*\"':;!?") + K("⌫", Action.DEL, 1.4f)
+                  )
+              }
+
+              private fun symbols2(lang: Lang, arabicDigits: Boolean): List<List<K>> {
+                  val digits = if (lang == Lang.AR && arabicDigits) EN_DIGITS else AR_DIGITS
+                  return listOf(
+                      chars(digits),
+                      chars("%=[]{}<>^~"),
+                      listOf(K("1/2", Action.SYM2, 1.4f)) + chars("ء،؟؛«»€£¥") + K("⌫", Action.DEL, 1.4f)
+                  )
+              }
+
+              private fun bottom(lang: Lang, page: Int, enterLabel: String): List<K> {
+                  val ar = lang == Lang.AR
+                  val toggle = if (page == 0) K("?123", Action.SYM, 1.4f)
+                  else K(if (ar) "أب" else "ABC", Action.ABC, 1.4f)
+                  return listOf(
+                      toggle,
+                      K("🙂", Action.EMOJI, 1.2f),
+                      K(if (ar) "،" else ","),
+                      K(if (ar) "العربية" else "English", Action.SPACE, 4f, out = " "),
+                      K("."),
+                      K(if (ar) "EN" else "ع", Action.LANG, 1.2f),
+                      K(enterLabel, Action.ENTER, 1.4f)
+                  )
+              }
+          }
+          EOF_13
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/Prefs.kt <<'EOF_14'
+          package com.smartkeyboard.app
+
+          import android.content.Context
+          import android.content.SharedPreferences
+          import androidx.preference.PreferenceManager
+
+          /** كل إعدادات المستخدم. الحالة الداخلية (اللغة الأخيرة، الإيموجي الأخيرة) في ملف منفصل. */
+          class Prefs(ctx: Context) {
+              val sp: SharedPreferences = PreferenceManager.getDefaultSharedPreferences(ctx)
+              val state: SharedPreferences = ctx.getSharedPreferences("state", Context.MODE_PRIVATE)
+
+              val dotless get() = sp.getBoolean("dotless_mode", false)
+              val dotlessHamza get() = sp.getBoolean("dotless_hamza", true)
+              val arabicDigits get() = sp.getBoolean("arabic_digits", false)
+              val haptic get() = sp.getBoolean("haptic", true)
+              val sound get() = sp.getBoolean("sound", false)
+              val suggestions get() = sp.getBoolean("suggestions", true)
+              val autoCorrect get() = sp.getBoolean("autocorrect", false)
+              val underline get() = sp.getBoolean("underline", false)
+              val theme get() = sp.getString("theme", "system") ?: "system"
+              val bgStyle get() = sp.getString("bg_style", "default") ?: "default"
+              val accent get() = sp.getString("accent", "#FF2E7D6B") ?: "#FF2E7D6B"
+              val font get() = sp.getString("font", "sans") ?: "sans"
+              val heightPercent get() = sp.getInt("height_percent", 100)
+              val radius get() = sp.getInt("corner_radius", 8)
+
+              var lastLang: String
+                  get() = state.getString("last_lang", "ar") ?: "ar"
+                  set(v) { state.edit().putString("last_lang", v).apply() }
+
+              fun recents(): List<String> =
+                  (state.getString("recent_emoji", "") ?: "").split("|").filter { it.isNotEmpty() }
+
+              fun addRecent(e: String) {
+                  val l = ArrayList(recents())
+                  l.remove(e)
+                  l.add(0, e)
+                  state.edit().putString("recent_emoji", l.take(40).joinToString("|")).apply()
+              }
+          }
+          EOF_14
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/SettingsActivity.kt <<'EOF_15'
+          package com.smartkeyboard.app
+
+          import android.content.Context
+          import android.content.Intent
+          import android.os.Bundle
+          import android.provider.Settings
+          import android.view.inputmethod.InputMethodManager
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.preference.Preference
+          import androidx.preference.PreferenceFragmentCompat
+
+          class SettingsActivity : AppCompatActivity() {
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  title = getString(R.string.app_name)
+                  if (savedInstanceState == null) {
+                      supportFragmentManager.beginTransaction()
+                          .replace(android.R.id.content, SettingsFragment())
+                          .commit()
+                  }
+              }
+          }
+
+          class SettingsFragment : PreferenceFragmentCompat() {
+              override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+                  setPreferencesFromResource(R.xml.preferences, rootKey)
+                  findPreference<Preference>("enable_ime")?.setOnPreferenceClickListener {
+                      startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
+                      true
+                  }
+                  findPreference<Preference>("pick_ime")?.setOnPreferenceClickListener {
+                      val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                      imm.showInputMethodPicker()
+                      true
+                  }
+              }
+          }
+          EOF_15
+          mkdir -p SmartKeyboard/app/src/main/java/com/smartkeyboard/app
+          cat > SmartKeyboard/app/src/main/java/com/smartkeyboard/app/SmartKeyboardService.kt <<'EOF_16'
+          package com.smartkeyboard.app
+
+          import android.content.SharedPreferences
+          import android.inputmethodservice.Inpu
